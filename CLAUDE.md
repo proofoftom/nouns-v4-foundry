@@ -71,3 +71,26 @@ function setUp() public {
 2. **Dual-Capital Auctions**: Accept both ETH bids and builder sponsorship
 3. **Stipend Token**: Governance incentive token with one-per-person Sybil resistance
 4. **Distributed Pull**: Governor pulls funds from multiple spoke vaults for proposals
+
+### Discovering Fork Addresses
+
+To find fork contract addresses, query the `DAODeployed` event from the ForkDAODeployer contract via Etherscan API v2:
+
+```bash
+# 1. Get the event signature hash
+cast keccak "DAODeployed(address,address,address,address)"
+# Returns: 0xf11e5aab072e2cc757196bc832963c0379cd33b72bc31255118228d22aaa7690
+
+# 2. Query Etherscan API v2 for all DAODeployed events
+curl "https://api.etherscan.io/v2/api?chainid=1&module=logs&action=getLogs&address=0xcD65e61f70e0b1Aa433ca1d9A6FC2332e9e73cE3&topic0=0xf11e5aab072e2cc757196bc832963c0379cd33b72bc31255118228d22aaa7690&fromBlock=0&toBlock=latest&apikey=YOUR_KEY"
+```
+
+The event data contains 4 addresses in order: `token`, `auction`, `governor`, `treasury`.
+
+**Why Etherscan API over RPC?** Free-tier RPC providers (Alchemy/Infura) limit `eth_getLogs` to small block ranges (10 blocks). Etherscan API v2 allows querying full history.
+
+**Verification**: Confirm addresses by checking the circular admin pattern:
+```bash
+# Treasury.admin() should return Governor
+cast call <TREASURY> "admin()(address)" --rpc-url $ETH_RPC_URL
+```

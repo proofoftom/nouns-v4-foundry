@@ -24,6 +24,9 @@ library NounsAddresses {
     address constant FORK1_GOVERNOR = 0x5B8DD9F30425a7e6942c2EcF1D87ACafBeab3073;
     address constant FORK1_AUCTION = 0xb350BedA0210fAe7A179809fB0aE0ECd565164b0;
 
-    // Fork 2 (Nov 2023) - TODO: Find addresses from ForkDAODeployer events
-    // Run: forge script script/FindForkAddresses.s.sol --fork-url $ETH_RPC_URL -vvv
+    // Fork 2 (Nov 2023) - Third fork, 39 Nouns
+    address constant FORK2_TOKEN = 0xd7BF9E2c54D07582004782004eD20D0336d52669;
+    address constant FORK2_TREASURY = 0x4e2d32da6eA31cbdD96e14C34Bf8141C15902e06;
+    address constant FORK2_GOVERNOR = 0xCf8B3Ce9E92990A689fBDc886585a84ea0E4AecE;
+    address constant FORK2_AUCTION = 0xD5d4c3863C320bC9f5fE9EE0D3DA6f7B214449EF;
 }

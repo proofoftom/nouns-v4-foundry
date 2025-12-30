@@ -87,10 +87,12 @@ forge script script/QueryFork1Governor.s.sol --fork-url $ETH_RPC_URL -vvv
 - **Governor**: `0x5B8DD9F30425a7e6942c2EcF1D87ACafBeab3073`
 - **Auction House**: `0xb350BedA0210fAe7A179809fB0aE0ECd565164b0` (paused)
 
-### Fork 2 (Executed Nov 2023)
+### Fork 2 (Executed Nov 2023) - Third Fork
 
-- **TODO**: Find addresses from ForkDAODeployer events
-- Run: `forge script script/FindForkAddresses.s.sol --fork-url $ETH_RPC_URL -vvv`
+- **Token**: `0xd7BF9E2c54D07582004782004eD20D0336d52669` (39 Nouns)
+- **Treasury**: `0x4e2d32da6eA31cbdD96e14C34Bf8141C15902e06`
+- **Governor**: `0xCf8B3Ce9E92990A689fBDc886585a84ea0E4AecE`
+- **Auction House**: `0xD5d4c3863C320bC9f5fE9EE0D3DA6f7B214449EF`
 
 ### Fork Infrastructure
 
