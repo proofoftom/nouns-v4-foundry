@@ -19,6 +19,23 @@ interface INounsDAOLogic {
     function votingPeriod() external view returns (uint256);
     function proposalThresholdBPS() external view returns (uint256);
     function quorumVotesBPS() external view returns (uint256);
+
+    // Proposal state enum: Pending, Active, Canceled, Defeated, Succeeded, Queued, Expired, Executed, Vetoed
+    function state(uint256 proposalId) external view returns (uint8);
+
+    struct ProposalCondensed {
+        uint256 id;
+        address proposer;
+        uint256 eta;
+        uint256 startBlock;
+        uint256 endBlock;
+        uint256 forVotes;
+        uint256 againstVotes;
+        uint256 abstainVotes;
+        bool canceled;
+        bool vetoed;
+        bool executed;
+    }
 }
 
 interface INounsExecutor {
@@ -216,4 +233,45 @@ contract ForkExplorationTest is Test {
         console.log("  Fork 1:", fork1.quorumVotesBPS());
         console.log("  Fork 2:", fork2.quorumVotesBPS());
     }
+
+    function test_CheckPendingProposals() public view {
+        console.log("\n=== PENDING/ACTIVE PROPOSALS CHECK ===");
+
+        // Fork 0
+        INounsDAOLogic fork0 = INounsDAOLogic(NounsAddresses.FORK0_GOVERNOR);
+        uint256 fork0Count = fork0.proposalCount();
+        console.log("\nFork 0 - Total proposals:", fork0Count);
+        if (fork0Count > 0) {
+            for (uint256 i = 1; i <= fork0Count; i++) {
+                uint8 propState = fork0.state(i);
+                // 0=Pending, 1=Active
+                if (propState == 0 || propState == 1) {
+                    console.log("  Proposal", i, "is", propState == 0 ? "PENDING" : "ACTIVE");
+                }
+            }
+        }
+
+        // Fork 1
+        INounsDAOLogic fork1 = INounsDAOLogic(NounsAddresses.FORK1_GOVERNOR);
+        uint256 fork1Count = fork1.proposalCount();
+        console.log("\nFork 1 - Total proposals:", fork1Count);
+        if (fork1Count > 0) {
+            for (uint256 i = 1; i <= fork1Count; i++) {
+                uint8 propState = fork1.state(i);
+                if (propState == 0 || propState == 1) {
+                    console.log("  Proposal", i, "is", propState == 0 ? "PENDING" : "ACTIVE");
+                }
+            }
+        }
+
+        // Fork 2
+        INounsDAOLogic fork2 = INounsDAOLogic(NounsAddresses.FORK2_GOVERNOR);
+        uint256 fork2Count = fork2.proposalCount();
+        console.log("\nFork 2 - Total proposals:", fork2Count);
+        console.log("  (No proposals to check - governance completely dormant)");
+    }
+
+    // Token holder analysis completed via Etherscan API
+    // Results: Treasury holds 50/53 Nouns (94%), only 3 external holders
+    // See nouns-fork-next-steps.md for full analysis
 }

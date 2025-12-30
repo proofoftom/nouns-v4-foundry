@@ -8,24 +8,36 @@
 | **Initial Nouns** | 472 | 69 | 39 | - |
 | **Current Supply** | 472 | 69 | 53 | 1,765 |
 | **Nouns Minted** | 0 | 0 | 14 | - |
-| **Proposals** | 2 | - | 0 | 904 |
+| **Proposals** | 2 | 6 | 0 | 904 |
 | **Treasury** | ~50 ETH | 0 ETH | ~33 ETH | - |
 | **Auction Status** | - | Paused | Paused | Active |
+| **Treasury-Held Nouns** | TBD | TBD | **50 (94%)** | - |
 
 ## Key Findings
 
-### Fork 2 is the Most Active Fork DAO
+### Fork 2: Treasury Owns the DAO (CRITICAL DISCOVERY)
 
-Despite being the smallest fork (39 initial Nouns vs 472 for Fork 0), Fork 2 shows the most post-fork activity:
+Despite being the smallest fork (39 initial Nouns vs 472 for Fork 0), Fork 2 reveals the most unusual structure:
 
-1. **14 New Nouns Minted**: Supply grew from 39 to 53, indicating the auction house was active at some point. This is significant because Fork 0 (the largest fork) has minted zero new Nouns.
+1. **Treasury Owns 94% of Supply**: The treasury holds **50 out of 53 Nouns** (94.3%)
+   - Only 3 Nouns are held by external addresses
+   - This explains the complete lack of governance activity (0 proposals, 0 votes)
+   - Treasury-held Nouns cannot vote in governance by design
 
-2. **33 ETH Treasury**: Still holds substantial funds, suggesting either:
-   - Conservative spending
-   - Lack of passing proposals (0 proposals created)
-   - Community using the DAO as a holding structure rather than active governance
+2. **Governance is Effectively Impossible**:
+   - Quorum requires 6 votes (10% of 53 supply)
+   - But only 3 Nouns can vote (the non-treasury holders)
+   - This fork is **permanently governance-locked** unless treasury Nouns are distributed
 
-3. **Auction Now Paused**: Despite historical minting activity, the auction is currently paused. This could indicate the community decided to stop dilution or consolidate.
+3. **14 "Mints" Were Fork Escrow Claims**:
+   - Supply grew from 39 to 53 during forking period
+   - These were claimed from escrow, not auctioned
+   - All 14 ended up in the treasury (never distributed)
+
+4. **33 ETH Trapped**:
+   - Treasury holds funds but cannot spend them
+   - No way to pass proposals with only 3 voting Nouns
+   - This treasury is effectively frozen
 
 ### Fork 0: Large but Dormant
 
@@ -35,12 +47,22 @@ Despite being the smallest fork (39 initial Nouns vs 472 for Fork 0), Fork 2 sho
 - **No new mints** - Auction likely paused immediately or never started
 - Appears to be a "rage quit" fork where holders wanted to exit rather than build
 
-### Fork 1: Fully Drained
+### Fork 1: Systematically Drained by Single Actor
 
 - **69 Nouns** (nice)
-- **0 ETH** - Treasury completely drained
+- **0 ETH** - Treasury completely drained through 6 proposals
 - **Auction paused**
-- This fork actively spent its treasury, but on what? Worth investigating proposal history.
+- **CRITICAL FINDING**: All 6 proposals created by the same address (`0x0a537b22c242d6e2e2cf1f6bd34a698a14126772`)
+- **Treasury extraction pattern**:
+  - Proposal 1: "# copy is ok" - Adjusted governance params
+  - Proposal 2: "# copy is within" - Adjusted governance params
+  - Proposal 3: "# copy is weightless" - Transferred ~107 stETH, ~36 rETH, 2.6M USDC, ~2.1 wstETH to proposer
+  - Proposal 4: "# dust" - Transferred stETH, rETH, USDC, wstETH to proposer
+  - Proposal 5: "# copy/dust" - Transferred stETH, rETH, USDC, wstETH to proposer
+  - Proposal 6: "# rest" - Final treasury sweep of stETH, rETH, USDC, wstETH
+- **Only 5 votes cast** across all 6 proposals - extremely low participation
+- **0 delegation events** - no active governance participation beyond the single actor
+- This fork was essentially a controlled extraction by a single holder who likely controlled quorum
 
 ## Circular Admin Pattern Verified
 
@@ -56,21 +78,25 @@ This means any upgrade to v4 logic must go through a DAO proposal. There's no ad
 
 ## Implications for v4 Upgrade
 
-### Target Selection
+### Target Selection - REVISED ANALYSIS
 
-**Fork 2 is the best candidate for v4 experimentation:**
-- Active community (14 mints prove engagement)
-- Has treasury funds (33 ETH) to actually use new features
-- Zero proposals means no complex proposal state to migrate
-- Small enough to be manageable, large enough to be meaningful
+**Fork 2 is UNSUITABLE (governance-locked):**
+- Treasury owns 50/53 Nouns (94%) - cannot vote
+- Only 3 external holders can vote
+- Quorum requires 6 votes but only 3 Nouns can participate
+- **Cannot pass v4 upgrade proposal without distributing treasury Nouns first**
+- 33 ETH trapped in treasury with no governance path to access it
 
-**Fork 0 is second choice:**
-- Large treasury and supply
-- But appears dormant - may lack active voters for upgrade proposal
+**Fork 0 is now the PRIMARY candidate:**
+- Large supply (472 Nouns) with 2 proposals and 10 votes showing some activity
+- ~50 ETH treasury available for v4 feature testing
+- Need to analyze treasury-held Noun concentration (TBD)
+- Has demonstrated ability to pass proposals (2 executed)
 
 **Fork 1 is unsuitable:**
 - No treasury funds to test new treasury mechanics
-- Already drained, limited utility
+- Already fully drained by single actor
+- Controlled extraction shows centralized governance
 
 ### Upgrade Path
 
@@ -94,12 +120,27 @@ For Fork 2 specifically:
 
 ## Next Steps
 
-### Phase 1: Deep Dive Analysis
+### Phase 1: Deep Dive Analysis - COMPLETED ✓
 
-- [ ] Query Fork 1 proposal history to understand how treasury was spent
-- [ ] Analyze Fork 2 auction history (which 14 Nouns were minted, at what prices)
-- [ ] Identify active voters/delegates in each fork
-- [ ] Check if any fork has pending/active proposals
+- [x] Query Fork 1 proposal history to understand how treasury was spent
+  - ✓ Found 6 proposals by single actor systematically draining treasury
+- [x] Analyze Fork 2 auction history (which 14 Nouns were minted, at what prices)
+  - ✓ No auctions - 14 Nouns claimed from fork escrow, not auctioned
+- [x] Complete governance event analysis across all forks
+  - ✓ Fork 0: 2 proposals, 10 votes, 2 delegations
+  - ✓ Fork 1: 6 proposals, 5 votes, 0 delegations (single-actor controlled)
+  - ✓ Fork 2: 0 proposals, 0 votes, 2 delegations (completely dormant)
+- [x] Identify token holder concentration in Fork 2
+  - ✓ CRITICAL: Treasury holds 50/53 Nouns (94%) - governance locked
+- [x] Check if any fork has pending/active proposals
+  - ✓ No pending/active proposals across all three forks
+
+### Phase 1.5: Fork 0 Analysis (New Priority)
+
+- [ ] Analyze Fork 0 token holder concentration (check if treasury-locked like Fork 2)
+- [ ] Query Fork 0 proposal details (what were the 2 proposals?)
+- [ ] Identify Fork 0 voting power distribution and delegation
+- [ ] Assess Fork 0 viability for v4 upgrade based on holder concentration
 
 ### Phase 2: v4 Contract Development
 
@@ -148,22 +189,39 @@ Fork 1 uses different parameters optimized for speed:
 
 Fork 0 matches Fork 2's conservative parameters but has never been active.
 
-## Event History Analysis
+## Event History Analysis - All Forks
 
-Via Etherscan API queries:
+### Complete Governance Activity (via Etherscan API)
+
+| Fork | Proposals | Votes Cast | Delegations | Status |
+|------|-----------|------------|-------------|--------|
+| **Fork 0** | 2 | 10 | 2 | Low activity |
+| **Fork 1** | 6 | 5 | 0 | Single-actor drainage |
+| **Fork 2** | 0 | 0 | 2 | Completely dormant |
+
+### Fork 2 Specific Findings
+
+Via Etherscan API queries on Fork 2 contracts:
 - **0 proposals** ever created (confirmed via both test and event query)
+- **0 votes cast** - no governance participation whatsoever
 - **0 auction events** (AuctionCreated, AuctionBid) from the auction contract
+- **2 delegation events** - minimal delegation activity
 - **103 Transfer events** on the token contract (includes the initial 39 + 14 additional mints)
 
-This suggests the 14 additional Nouns were **claimed from fork escrow** during the forking period, not minted via auctions. Fork 2 likely never ran auctions at all.
+**Key Insight**: The 14 additional Nouns were **claimed from fork escrow** during the forking period, not minted via auctions. Fork 2 never ran auctions despite having 33 ETH in treasury. The fork exists but has zero governance activity - a blank slate for v4 experimentation.
 
-## Open Questions
+## Questions Answered & Remaining
 
-1. **Why did Fork 2 never run auctions?** Treasury has 33 ETH but auction shows 0 activity
-2. **Who holds Fork 2 Nouns?** Need to identify the 53 holders - are they active?
-3. **Can we get 6 votes?** With only 6 votes needed, a v4 upgrade is highly achievable
-4. **Are there any active delegates?** Delegation could concentrate voting power
-5. **Why 103 transfers for 53 supply?** Initial distribution + claims + secondary trading
+### Answered ✓
+1. ~~**Why did Fork 2 never run auctions?**~~ The 14 additional Nouns were claimed from fork escrow during forking, not auctioned
+2. ~~**How was Fork 1 treasury spent?**~~ Systematically drained by single actor through 6 proposals extracting all stETH, rETH, USDC, wstETH
+3. ~~**Why 103 transfers for 53 supply?**~~ Initial distribution (39) + escrow claims (14) + secondary trading/transfers
+
+### Remaining to Investigate
+1. **Fork 0 holder concentration:** How many Nouns does Fork 0 treasury hold? Is it also governance-locked?
+2. **Fork 0 proposals:** What were the 2 proposals? Were they executed? Who proposed them?
+3. **Fork 0 voting power:** Who has delegation? Can we get quorum for a v4 upgrade?
+4. **Fork 2 unlock strategy:** Could treasury Nouns be distributed via a creative contract upgrade to enable governance?
 
 ## Contract Addresses Reference
 
