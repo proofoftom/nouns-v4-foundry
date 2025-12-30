@@ -12,13 +12,16 @@ library NounsAddresses {
 
     // Fork 1 (Oct 2023)
     address constant FORK1_TREASURY = 0x5B8DD9F30425a7e6942c2EcF1D87ACafBeab3073;
+    address constant FORK1_GOVERNOR = 0x6A4c7cAdA167a0Da8B0323dCC3F0083aC5706817;
     address constant FORK1_TOKEN = 0xb78bE3f66801A51df12a9b90289fA667AF33fB81;
     address constant FORK1_AUCTION = 0x830BD73E4184ceF73443C15111a1DF14e495C706;
-    // Governor queried dynamically from treasury.admin()
 
     // Fork 2 (Nov 2023)
-    address constant FORK2_TREASURY = 0x3c25B75E55E837098E8cFA86845CefC02a6562C9;
-    address constant FORK2_GOVERNOR = 0xA23e8A919D29d74Ee24d909D80f4bC8778d656d1;
-    address constant FORK2_TOKEN = 0x26d6cD86c1F30aD528c67300bD7ACf48F23F9EB6;
+    // NOTE: Original addresses appear to be incorrect
+    // Treasury 0x3c25B75E55E837098E8cFA86845CefC02a6562C9 is not a contract
+    // Use script to find actual fork addresses from ForkDAODeployer
+    // address constant FORK2_TREASURY = 0x3c25B75E55E837098E8cFA86845CefC02a6562C9;
+    // address constant FORK2_GOVERNOR = 0xA23e8A919D29d74Ee24d909D80f4bC8778d656d1;
+    // address constant FORK2_TOKEN = 0x26d6cD86c1F30aD528c67300bD7ACf48F23F9EB6;
     // Auction queried dynamically
 }
