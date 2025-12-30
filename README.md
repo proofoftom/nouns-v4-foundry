@@ -37,13 +37,26 @@ Explore Fork 1 and Fork 2 contract state:
 # Run all exploration tests
 forge test -vvv
 
-# Run specific test
-forge test -vvv --match-test test_ExploreFork2State
+# Run specific test (v1.5.1+ syntax)
+forge test --match-test "test_ExploreFork1State" -vvv
 ```
 
-### 3. Query Fork 1 Governor
+**Current Status:**
+- ✅ Fork 1 tests pass
+- ⚠️ Fork 2 addresses appear incorrect (treasury not a contract)
+- ✅ Main Nouns comparison tests pass
 
-Fork 1's governor address is queried dynamically from the treasury:
+### 3. Query Fork Addresses
+
+Find actual fork deployments by querying ForkDAODeployer events:
+
+```bash
+forge script script/FindForkAddresses.s.sol --fork-url $ETH_RPC_URL -vvv
+```
+
+### 4. Query Specific Governor
+
+Query specific governor address from a treasury:
 
 ```bash
 forge script script/QueryFork1Governor.s.sol --fork-url $ETH_RPC_URL -vvv
@@ -58,14 +71,20 @@ forge script script/QueryFork1Governor.s.sol --fork-url $ETH_RPC_URL -vvv
 
 ### Fork 1 (Executed Oct 7, 2023)
 - **Treasury**: `0x5B8DD9F30425a7e6942c2EcF1D87ACafBeab3073`
+- **Governor**: `0x6A4c7cAdA167a0Da8B0323dCC3F0083aC5706817` (queried from treasury.admin())
 - **Token**: `0xb78bE3f66801A51df12a9b90289fA667AF33fB81`
 - **Auction House**: `0x830BD73E4184ceF73443C15111a1DF14e495C706`
-- **Governor**: Queried from `treasury.admin()`
+
+**Note:** Fork 1 currently shows 0 supply and 0 ETH treasury. This may indicate:
+- These are proxy addresses pointing to unimplemented logic
+- Or the fork was drained/exhausted
+- Addresses may have been redeployed
 
 ### Fork 2 (Executed Nov 17, 2023)
-- **Treasury**: `0x3c25B75E55E837098E8cFA86845CefC02a6562C9`
+- ⚠️ **Addresses under investigation** - Original treasury address not a contract
 - **Governor**: `0xA23e8A919D29d74Ee24d909D80f4bC8778d656d1`
 - **Token**: `0x26d6cD86c1F30aD528c67300bD7ACf48F23F9EB6`
+- **Treasury**: Use `FindForkAddresses.s.sol` to query actual deployment
 
 ### Fork Infrastructure
 - **ForkDAODeployer**: `0xcD65e61f70e0b1Aa433ca1d9A6FC2332e9e73cE3`
