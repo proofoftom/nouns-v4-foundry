@@ -11,9 +11,40 @@
 | **Proposals** | 2 | 6 | 0 | 904 |
 | **Treasury** | ~50 ETH | 0 ETH | ~33 ETH | - |
 | **Auction Status** | - | Paused | Paused | Active |
-| **Treasury-Held Nouns** | TBD | TBD | **50 (94%)** | - |
+| **Treasury-Held Nouns** | **464 (98%)** | TBD | **50 (94%)** | - |
+| **Governance Status** | 🔒 LOCKED | ⚠️ DRAINED | 🔒 LOCKED | ✓ Active |
 
 ## Key Findings
+
+### Fork 0: The Worst Case - 98% Treasury Locked (PHASE 1.5)
+
+Fork 0 appeared to be the primary v4 candidate until Phase 1.5 analysis revealed it's **even worse than Fork 2**:
+
+1. **Treasury Owns 98.3% of Supply**: The treasury holds **464 out of 472 Nouns**
+   - Only 8 Nouns held by external addresses (1.7%)
+   - All 8 external holders have **0 delegated votes**
+   - Quorum requires 47 votes, but treasury has 464 self-delegated
+   - Treasury can unilaterally pass any proposal
+
+2. **The quit() Exodus - Root Cause**:
+   - Proposal 2: "convert USDC and rETH to stETH" (EXECUTED)
+   - Converted treasury to stETH and enabled `quit()` function
+   - Allowed pro-rata payouts to exit holders
+   - **All 10 active voters from Proposal 2 quit() and exited**
+   - Their Nouns returned to treasury, creating 98% lock
+   - The quit mechanism destroyed governance by enabling engaged exit
+
+3. **Proposal History**:
+   - Proposal 1: "test" - DEFEATED
+   - Proposal 2: "convert USDC and rETH to stETH" - EXECUTED with 50 votes from 10 voters
+   - Transferred assets to 3-of-4 Gnosis Safe (jarmen, noun12, blurr, will)
+   - All participants subsequently exited via quit()
+
+4. **Current State**:
+   - ~50.8 ETH in treasury
+   - 8 external holders with zero voting power
+   - No active governance participants
+   - Functionally worse than Fork 2
 
 ### Fork 2: Treasury Owns the DAO (CRITICAL DISCOVERY)
 
@@ -78,25 +109,52 @@ This means any upgrade to v4 logic must go through a DAO proposal. There's no ad
 
 ## Implications for v4 Upgrade
 
-### Target Selection - REVISED ANALYSIS
+### CRITICAL STRATEGIC PIVOT REQUIRED
 
-**Fork 2 is UNSUITABLE (governance-locked):**
-- Treasury owns 50/53 Nouns (94%) - cannot vote
-- Only 3 external holders can vote
-- Quorum requires 6 votes but only 3 Nouns can participate
-- **Cannot pass v4 upgrade proposal without distributing treasury Nouns first**
-- 33 ETH trapped in treasury with no governance path to access it
+**ALL THREE FORKS ARE UNUSABLE FOR V4 UPGRADE**
 
-**Fork 0 is now the PRIMARY candidate:**
-- Large supply (472 Nouns) with 2 proposals and 10 votes showing some activity
-- ~50 ETH treasury available for v4 feature testing
-- Need to analyze treasury-held Noun concentration (TBD)
-- Has demonstrated ability to pass proposals (2 executed)
+After comprehensive Phase 1 and Phase 1.5 analysis:
 
-**Fork 1 is unsuitable:**
-- No treasury funds to test new treasury mechanics
-- Already fully drained by single actor
-- Controlled extraction shows centralized governance
+| Fork | Treasury % | External % | Fatal Flaw | Status |
+|------|------------|------------|------------|--------|
+| **Fork 0** | 98.3% | 1.7% (8 Nouns, 0 votes) | quit() exodus killed governance | 🔒 LOCKED |
+| **Fork 2** | 94.3% | 5.7% (3 Nouns) | Never distributed, always locked | 🔒 LOCKED |
+| **Fork 1** | 0% | 100% | Single actor drained treasury | ⚠️ DRAINED |
+
+**Why All Forks Failed:**
+
+1. **Fork 0**: The quit() mechanism allowed all engaged participants to exit after converting treasury to liquid assets. Ironic failure - governance enabled its own destruction.
+
+2. **Fork 2**: Treasury never distributed the 14 escrow-claimed Nouns. Born governance-locked with no path to activation.
+
+3. **Fork 1**: Single actor controlled quorum and systematically extracted all value through minimal proposals.
+
+**The quit() Paradox**: Designed to protect holders during contentious forks, the quit mechanism actually destroyed fork governance by enabling the only engaged participants to exit, leaving ungovernable treasury holdings.
+
+### Alternative Paths Forward
+
+**Option 1: Fresh v4 Deployment (RECOMMENDED)**
+- Deploy v4 contracts as standalone DAO on mainnet or L2
+- Start with clean slate, no legacy governance constraints
+- Build community interest organically
+- Avoid fork governance pitfalls entirely
+
+**Option 2: Proof-of-Concept on Testnet**
+- Deploy full v4 protocol suite on Sepolia/Base Goerli
+- Demonstrate individualized vaults + dual-capital auctions
+- Create documentation and demos
+- Seek Main Nouns DAO support for mainnet deployment
+
+**Option 3: Treasury Distribution Proposal (HIGH RISK)**
+- Attempt creative contract upgrade to distribute Fork 0/2 treasury Nouns
+- Would require significant technical complexity
+- No guarantee of community adoption post-distribution
+- Likely not worth the effort vs fresh deployment
+
+**Option 4: Abandon Fork Upgrade Path**
+- Accept that existing forks cannot support v4
+- Focus v4 development on greenfield deployment
+- Use fork learnings to inform v4 design (better quit mechanisms, distribution requirements)
 
 ### Upgrade Path
 
@@ -135,12 +193,20 @@ For Fork 2 specifically:
 - [x] Check if any fork has pending/active proposals
   - ✓ No pending/active proposals across all three forks
 
-### Phase 1.5: Fork 0 Analysis (New Priority)
+### Phase 1.5: Fork 0 Analysis - COMPLETED ✓
 
-- [ ] Analyze Fork 0 token holder concentration (check if treasury-locked like Fork 2)
-- [ ] Query Fork 0 proposal details (what were the 2 proposals?)
-- [ ] Identify Fork 0 voting power distribution and delegation
-- [ ] Assess Fork 0 viability for v4 upgrade based on holder concentration
+- [x] Analyze Fork 0 token holder concentration
+  - ✓ CRITICAL: Treasury holds 464/472 Nouns (98.3%) - WORSE than Fork 2
+- [x] Query Fork 0 proposal details
+  - ✓ Proposal 1: "test" - DEFEATED
+  - ✓ Proposal 2: "convert USDC and rETH to stETH" - EXECUTED, enabled quit()
+- [x] Identify Fork 0 voting power distribution
+  - ✓ Treasury: 464 self-delegated votes
+  - ✓ External: 8 holders with 0 voting power
+- [x] Assess Fork 0 viability
+  - ✓ RESULT: NOT VIABLE - worse than all other forks
+
+**CONCLUSION**: All three Nouns forks are unusable for v4 upgrade. Strategic pivot required.
 
 ### Phase 2: v4 Contract Development
 
@@ -217,19 +283,32 @@ Via Etherscan API queries on Fork 2 contracts:
 2. ~~**How was Fork 1 treasury spent?**~~ Systematically drained by single actor through 6 proposals extracting all stETH, rETH, USDC, wstETH
 3. ~~**Why 103 transfers for 53 supply?**~~ Initial distribution (39) + escrow claims (14) + secondary trading/transfers
 
-### Remaining to Investigate
-1. **Fork 0 holder concentration:** How many Nouns does Fork 0 treasury hold? Is it also governance-locked?
-2. **Fork 0 proposals:** What were the 2 proposals? Were they executed? Who proposed them?
-3. **Fork 0 voting power:** Who has delegation? Can we get quorum for a v4 upgrade?
-4. **Fork 2 unlock strategy:** Could treasury Nouns be distributed via a creative contract upgrade to enable governance?
+### Investigation Complete - All Questions Answered ✓
+
+1. ~~**Fork 0 holder concentration:**~~ Treasury holds 464/472 (98.3%) - governance locked, WORST of all forks
+2. ~~**Fork 0 proposals:**~~ Proposal 1 defeated, Proposal 2 enabled quit() causing participant exodus
+3. ~~**Fork 0 voting power:**~~ Treasury has 464 votes, 8 external holders have 0 delegated votes
+4. **Strategic question:** Should we attempt treasury distribution or pivot to fresh v4 deployment?
 
 ## Contract Addresses Reference
 
-### Fork 2 (Primary Target)
+### Fork 2 (94% Treasury-Locked)
 - Token: `0xd7BF9E2c54D07582004782004eD20D0336d52669`
 - Treasury: `0x4e2d32da6eA31cbdD96e14C34Bf8141C15902e06`
 - Governor: `0xCf8B3Ce9E92990A689fBDc886585a84ea0E4AecE`
 - Auction: `0xD5d4c3863C320bC9f5fE9EE0D3DA6f7B214449EF`
+
+### Fork 0 (98% Treasury-Locked - WORST)
+- Token: `0x06cF70f6f90E0B1f17d19F3Cb962A39E505D5b3f`
+- Treasury: `0x55Dd565C6f94B3Bad1f4A35398af4a526Fcd465f`
+- Governor: `0xa30e1fBB8e1B5d6487E9f3dda55DF05E225F82B6`
+- Auction: `0xD5C122b40823E467bC6E3c859cB530b105CaE22E`
+
+### Fork 1 (Drained)
+- Token: `0xD6473f1d7C07Dc08983A7F09F59C1a2aBa17be41`
+- Treasury: `0x6A4c7cAdA167a0Da8B0323dCC3F0083aC5706817`
+- Governor: `0x5B8DD9F30425a7e6942c2EcF1D87ACafBeab3073`
+- Auction: `0xb350BedA0210fAe7A179809fB0aE0ECd565164b0`
 
 ### Fork Infrastructure
 - ForkDAODeployer: `0xcD65e61f70e0b1Aa433ca1d9A6FC2332e9e73cE3`

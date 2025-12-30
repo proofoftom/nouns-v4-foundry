@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(source .env)",
+      "Bash(cast call:*)",
+      "Bash(cast keccak:*)",
+      "Bash(curl:*)",
+      "Bash(for addr in 0x55dd565c6f94b3bad1f4a35398af4a526fcd465f 0x520f977ff2fb5fc3a188b9b7821d583bc8741bc7 0x73d30ba3dc4ffd17c28cc2d75d12e50df98f29cf 0xe0594cac9a1a41e10b4136fbcd818dd5060070ca 0xef764bac8a438e7e498c2e5fccf0f174c3e3f8db)",
+      "Bash(do echo -n \"$addr: \")",
+      "Bash(done)",
+      "Bash(xxd:*)",
+      "Bash(while read line)",
+      "Bash(do echo \"$line\")",
+      "Bash(cast:*)"
+    ]
+  }
+}
