@@ -12,13 +12,13 @@ library NounsAddresses {
 
     // Fork 1 (Oct 2023)
     address constant FORK1_TREASURY = 0x5B8DD9F30425a7e6942c2EcF1D87ACafBeab3073;
-    address constant FORK1_TOKEN = 0xb78be3f66801a51df12a9b90289fa667af33fb81;
-    address constant FORK1_AUCTION = 0x830bd73e4184cef73443c15111a1df14e495c706;
+    address constant FORK1_TOKEN = 0xb78bE3f66801A51df12a9b90289fA667AF33fB81;
+    address constant FORK1_AUCTION = 0x830BD73E4184ceF73443C15111a1DF14e495C706;
     // Governor queried dynamically from treasury.admin()
 
     // Fork 2 (Nov 2023)
-    address constant FORK2_TREASURY = 0x3c25B75E55E837098e8CFA86845cEfC02a6562C9;
-    address constant FORK2_GOVERNOR = 0xa23e8a919d29d74ee24d909d80f4bc8778d656d1;
+    address constant FORK2_TREASURY = 0x3c25B75E55E837098E8cFA86845CefC02a6562C9;
+    address constant FORK2_GOVERNOR = 0xA23e8A919D29d74Ee24d909D80f4bC8778d656d1;
     address constant FORK2_TOKEN = 0x26d6cD86c1F30aD528c67300bD7ACf48F23F9EB6;
     // Auction queried dynamically
 }

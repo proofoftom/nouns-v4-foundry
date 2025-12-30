@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.23;
 
-import "forge-std/Script.sol";
-import "../src/Constants.sol";
+import {Script, console} from "forge-std/Script.sol";
+import {NounsAddresses} from "../src/Constants.sol";
 
 interface INounsExecutor {
     function admin() external view returns (address);

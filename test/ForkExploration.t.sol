@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.23;
 
-import "forge-std/Test.sol";
-import "../src/Constants.sol";
+import {Test, console} from "forge-std/Test.sol";
+import {NounsAddresses} from "../src/Constants.sol";
 
 interface INounsToken {
     function totalSupply() external view returns (uint256);
@@ -98,9 +98,9 @@ contract ForkExplorationTest is Test {
         console.log("\n=== MAIN NOUNS (for comparison) ===");
         
         INounsToken mainToken = INounsToken(NounsAddresses.MAIN_TOKEN);
-        INounsDAOLogic mainDAO = INounsDAOLogic(NounsAddresses.MAIN_DAO);
+        INounsDAOLogic mainDao = INounsDAOLogic(NounsAddresses.MAIN_DAO);
         
         console.log("Main Nouns supply:", mainToken.totalSupply());
-        console.log("Main DAO proposals:", mainDAO.proposalCount());
+        console.log("Main DAO proposals:", mainDao.proposalCount());
     }
 }
