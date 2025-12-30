@@ -1,0 +1,4 @@
+@nouns/=lib/nouns-monorepo/packages/nouns-contracts/contracts/
+@openzeppelin/contracts/=lib/nouns-monorepo/packages/nouns-contracts/node_modules/@openzeppelin/contracts/
+@openzeppelin/contracts-upgradeable/=lib/nouns-monorepo/packages/nouns-contracts/node_modules/@openzeppelin/contracts-upgradeable/
+forge-std/=lib/forge-std/src/
