@@ -15,6 +15,10 @@ interface INounsDAOLogic {
     function admin() external view returns (address);
     function pendingAdmin() external view returns (address);
     function timelock() external view returns (address);
+    function votingDelay() external view returns (uint256);
+    function votingPeriod() external view returns (uint256);
+    function proposalThresholdBPS() external view returns (uint256);
+    function quorumVotesBPS() external view returns (uint256);
 }
 
 interface INounsExecutor {
@@ -111,13 +115,105 @@ contract ForkExplorationTest is Test {
         console.log("Circular admin verified: Governor <-> Treasury");
     }
 
+    function test_ExploreFork2State() public view {
+        console.log("\n=== FORK 2 STATE (Third Fork - Nov 2023) ===");
+
+        // Token info
+        INounsToken token = INounsToken(NounsAddresses.FORK2_TOKEN);
+        console.log("Token name:", token.name());
+        console.log("Total supply:", token.totalSupply());
+
+        // Governor info
+        INounsDAOLogic governor = INounsDAOLogic(NounsAddresses.FORK2_GOVERNOR);
+        console.log("Proposal count:", governor.proposalCount());
+        console.log("Governor admin (should be treasury):", governor.admin());
+        console.log("Governor timelock:", governor.timelock());
+
+        // Treasury info
+        INounsExecutor treasury = INounsExecutor(NounsAddresses.FORK2_TREASURY);
+        console.log("Treasury admin (should be governor):", treasury.admin());
+        console.log("Treasury balance:", NounsAddresses.FORK2_TREASURY.balance / 1e18, "ETH");
+
+        // Auction info
+        INounsAuctionHouse auction = INounsAuctionHouse(NounsAddresses.FORK2_AUCTION);
+        console.log("Auction paused:", auction.paused());
+    }
+
+    function test_VerifyCircularAdmin_Fork2() public view {
+        console.log("\n=== CIRCULAR ADMIN CHECK (Fork 2) ===");
+
+        INounsDAOLogic governor = INounsDAOLogic(NounsAddresses.FORK2_GOVERNOR);
+        INounsExecutor treasury = INounsExecutor(NounsAddresses.FORK2_TREASURY);
+
+        address govAdmin = governor.admin();
+        address treasuryAdmin = treasury.admin();
+
+        console.log("Governor's admin:", govAdmin);
+        console.log("Treasury's admin:", treasuryAdmin);
+
+        // The circular relationship: Treasury admins Governor, Governor's timelock is Treasury
+        assertEq(governor.timelock(), NounsAddresses.FORK2_TREASURY, "Governor timelock should be treasury");
+        console.log("Circular admin verified: Governor <-> Treasury");
+    }
+
     function test_MainNounsComparison() public view {
         console.log("\n=== MAIN NOUNS (for comparison) ===");
-        
+
         INounsToken mainToken = INounsToken(NounsAddresses.MAIN_TOKEN);
         INounsDAOLogic mainDao = INounsDAOLogic(NounsAddresses.MAIN_DAO);
-        
+
         console.log("Main Nouns supply:", mainToken.totalSupply());
         console.log("Main DAO proposals:", mainDao.proposalCount());
+    }
+
+    function test_Fork2GovernanceParams() public view {
+        console.log("\n=== FORK 2 GOVERNANCE PARAMETERS ===");
+
+        INounsDAOLogic governor = INounsDAOLogic(NounsAddresses.FORK2_GOVERNOR);
+        INounsToken token = INounsToken(NounsAddresses.FORK2_TOKEN);
+
+        console.log("Total Nouns:", token.totalSupply());
+        console.log("Voting Delay (blocks):", governor.votingDelay());
+        console.log("Voting Period (blocks):", governor.votingPeriod());
+        console.log("Proposal Threshold (BPS):", governor.proposalThresholdBPS());
+        console.log("Quorum (BPS):", governor.quorumVotesBPS());
+
+        // Calculate actual thresholds based on supply
+        uint256 supply = token.totalSupply();
+        uint256 proposalThreshold = (supply * governor.proposalThresholdBPS()) / 10000;
+        uint256 quorumVotes = (supply * governor.quorumVotesBPS()) / 10000;
+
+        console.log("\n=== CALCULATED THRESHOLDS ===");
+        console.log("Nouns needed to propose:", proposalThreshold);
+        console.log("Votes needed for quorum:", quorumVotes);
+        console.log("Votes needed to pass (quorum + majority):", quorumVotes + 1);
+    }
+
+    function test_CompareGovernanceParams() public view {
+        console.log("\n=== GOVERNANCE PARAMS COMPARISON ===");
+
+        INounsDAOLogic fork0 = INounsDAOLogic(NounsAddresses.FORK0_GOVERNOR);
+        INounsDAOLogic fork1 = INounsDAOLogic(NounsAddresses.FORK1_GOVERNOR);
+        INounsDAOLogic fork2 = INounsDAOLogic(NounsAddresses.FORK2_GOVERNOR);
+
+        console.log("\nVoting Delay (blocks):");
+        console.log("  Fork 0:", fork0.votingDelay());
+        console.log("  Fork 1:", fork1.votingDelay());
+        console.log("  Fork 2:", fork2.votingDelay());
+
+        console.log("\nVoting Period (blocks):");
+        console.log("  Fork 0:", fork0.votingPeriod());
+        console.log("  Fork 1:", fork1.votingPeriod());
+        console.log("  Fork 2:", fork2.votingPeriod());
+
+        console.log("\nProposal Threshold (BPS):");
+        console.log("  Fork 0:", fork0.proposalThresholdBPS());
+        console.log("  Fork 1:", fork1.proposalThresholdBPS());
+        console.log("  Fork 2:", fork2.proposalThresholdBPS());
+
+        console.log("\nQuorum (BPS):");
+        console.log("  Fork 0:", fork0.quorumVotesBPS());
+        console.log("  Fork 1:", fork1.quorumVotesBPS());
+        console.log("  Fork 2:", fork2.quorumVotesBPS());
     }
 }
