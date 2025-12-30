@@ -57,40 +57,57 @@ contract ForkExplorationTest is Test {
         console.log("Auction paused:", auction.paused());
     }
 
-    function test_ExploreFork2State() public view {
-        console.log("\n=== FORK 2 STATE ===");
-        
+    function test_ExploreFork0State() public view {
+        console.log("\n=== FORK 0 STATE (First Fork - Sep 2023) ===");
+
         // Token info
-        INounsToken token = INounsToken(NounsAddresses.FORK2_TOKEN);
+        INounsToken token = INounsToken(NounsAddresses.FORK0_TOKEN);
         console.log("Token name:", token.name());
         console.log("Total supply:", token.totalSupply());
-        
+
         // Governor info
-        INounsDAOLogic governor = INounsDAOLogic(NounsAddresses.FORK2_GOVERNOR);
+        INounsDAOLogic governor = INounsDAOLogic(NounsAddresses.FORK0_GOVERNOR);
         console.log("Proposal count:", governor.proposalCount());
         console.log("Governor admin (should be treasury):", governor.admin());
         console.log("Governor timelock:", governor.timelock());
-        
+
         // Treasury info
-        INounsExecutor treasury = INounsExecutor(NounsAddresses.FORK2_TREASURY);
+        INounsExecutor treasury = INounsExecutor(NounsAddresses.FORK0_TREASURY);
         console.log("Treasury admin (should be governor):", treasury.admin());
-        console.log("Treasury balance:", NounsAddresses.FORK2_TREASURY.balance / 1e18, "ETH");
+        console.log("Treasury balance:", NounsAddresses.FORK0_TREASURY.balance / 1e18, "ETH");
     }
 
-    function test_VerifyCircularAdmin() public view {
-        console.log("\n=== CIRCULAR ADMIN CHECK (Fork 2) ===");
-        
-        INounsDAOLogic governor = INounsDAOLogic(NounsAddresses.FORK2_GOVERNOR);
-        INounsExecutor treasury = INounsExecutor(NounsAddresses.FORK2_TREASURY);
-        
+    function test_VerifyCircularAdmin_Fork0() public view {
+        console.log("\n=== CIRCULAR ADMIN CHECK (Fork 0) ===");
+
+        INounsDAOLogic governor = INounsDAOLogic(NounsAddresses.FORK0_GOVERNOR);
+        INounsExecutor treasury = INounsExecutor(NounsAddresses.FORK0_TREASURY);
+
         address govAdmin = governor.admin();
         address treasuryAdmin = treasury.admin();
-        
+
         console.log("Governor's admin:", govAdmin);
         console.log("Treasury's admin:", treasuryAdmin);
-        
+
         // The circular relationship: Treasury admins Governor, Governor's timelock is Treasury
-        assertEq(governor.timelock(), NounsAddresses.FORK2_TREASURY, "Governor timelock should be treasury");
+        assertEq(governor.timelock(), NounsAddresses.FORK0_TREASURY, "Governor timelock should be treasury");
+        console.log("Circular admin verified: Governor <-> Treasury");
+    }
+
+    function test_VerifyCircularAdmin_Fork1() public view {
+        console.log("\n=== CIRCULAR ADMIN CHECK (Fork 1) ===");
+
+        INounsDAOLogic governor = INounsDAOLogic(NounsAddresses.FORK1_GOVERNOR);
+        INounsExecutor treasury = INounsExecutor(NounsAddresses.FORK1_TREASURY);
+
+        address govAdmin = governor.admin();
+        address treasuryAdmin = treasury.admin();
+
+        console.log("Governor's admin:", govAdmin);
+        console.log("Treasury's admin:", treasuryAdmin);
+
+        // The circular relationship: Treasury admins Governor, Governor's timelock is Treasury
+        assertEq(governor.timelock(), NounsAddresses.FORK1_TREASURY, "Governor timelock should be treasury");
         console.log("Circular admin verified: Governor <-> Treasury");
     }
 

@@ -7,15 +7,16 @@ A Foundry-based development environment for experimenting with Nouns Fork 1 and 
 ```
 nounish/
 ├── src/
-│   └── Constants.sol           # Contract addresses for Nouns ecosystem
+│   └── Constants.sol             # Contract addresses for Nouns ecosystem
 ├── test/
-│   └── ForkExploration.t.sol   # Tests for exploring Fork 1/2 state
+│   └── ForkExploration.t.sol     # Tests for exploring Fork 0/1 state
 ├── script/
-│   └── QueryFork1Governor.s.sol # Script to query Fork 1 governor address
+│   ├── FindForkAddresses.s.sol   # Query ForkDAODeployer for fork addresses
+│   └── QueryFork1Governor.s.sol  # Query Fork 1 governor address
 ├── lib/
-│   ├── forge-std/             # Foundry test utilities
-│   └── nouns-monorepo/        # Full Nouns DAO codebase (submodule)
-└── nouns-fork-technical-plan.md # Technical specification
+│   ├── forge-std/                # Foundry test utilities
+│   └── nouns-monorepo/           # Full Nouns DAO codebase (submodule)
+└── nouns-fork-technical-plan.md  # Technical specification
 ```
 
 ## Setup
@@ -41,9 +42,9 @@ forge test -vvv
 forge test --match-test "test_ExploreFork1State" -vvv
 ```
 
-**Current Status:**
-- ✅ Fork 1 tests pass
-- ⚠️ Fork 2 addresses appear incorrect (treasury not a contract)
+**Current Status (all tests passing):**
+- ✅ Fork 0 exploration and circular admin tests pass (472 Nouns, ~50 ETH)
+- ✅ Fork 1 exploration and circular admin tests pass (69 Nouns, drained)
 - ✅ Main Nouns comparison tests pass
 
 ### 3. Query Fork Addresses
@@ -64,29 +65,35 @@ forge script script/QueryFork1Governor.s.sol --fork-url $ETH_RPC_URL -vvv
 
 ## Contract Addresses
 
+> Source: [nouns.biz/nouns-dao-contracts](https://nouns.biz/nouns-dao-contracts/) - verified on-chain
+
 ### Main Nouns DAO
+
 - **Token**: `0x9C8fF314C9Bc7F6e59A9d9225Fb22946427eDC03`
 - **Governor**: `0x6f3E6272A167e8AcCb32072d08E0957F9c79223d`
 - **Treasury V2**: `0xb1a32FC9F9D8b2cf86C068Cae13108809547ef71`
 
-### Fork 1 (Executed Oct 7, 2023)
-- **Treasury**: `0x5B8DD9F30425a7e6942c2EcF1D87ACafBeab3073`
-- **Governor**: `0x6A4c7cAdA167a0Da8B0323dCC3F0083aC5706817` (queried from treasury.admin())
-- **Token**: `0xb78bE3f66801A51df12a9b90289fA667AF33fB81`
-- **Auction House**: `0x830BD73E4184ceF73443C15111a1DF14e495C706`
+### Fork 0 (Executed Sep 15, 2023) - First Fork
 
-**Note:** Fork 1 currently shows 0 supply and 0 ETH treasury. This may indicate:
-- These are proxy addresses pointing to unimplemented logic
-- Or the fork was drained/exhausted
-- Addresses may have been redeployed
+- **Token**: `0x06cF70f6f90E0B1f17d19F3Cb962A39E505D5b3f` (472 Nouns)
+- **Treasury**: `0x55Dd565C6f94B3Bad1f4A35398af4a526Fcd465f` (~50 ETH)
+- **Governor**: `0xa30e1fBB8e1B5d6487E9f3dda55DF05E225F82B6`
+- **Auction House**: `0xD5C122b40823E467bC6E3c859cB530b105CaE22E`
 
-### Fork 2 (Executed Nov 17, 2023)
-- ⚠️ **Addresses under investigation** - Original treasury address not a contract
-- **Governor**: `0xA23e8A919D29d74Ee24d909D80f4bC8778d656d1`
-- **Token**: `0x26d6cD86c1F30aD528c67300bD7ACf48F23F9EB6`
-- **Treasury**: Use `FindForkAddresses.s.sol` to query actual deployment
+### Fork 1 (Executed Oct 2023) - Second Fork
+
+- **Token**: `0xD6473f1d7C07Dc08983A7F09F59C1a2aBa17be41` (69 Nouns)
+- **Treasury**: `0x6A4c7cAdA167a0Da8B0323dCC3F0083aC5706817` (drained)
+- **Governor**: `0x5B8DD9F30425a7e6942c2EcF1D87ACafBeab3073`
+- **Auction House**: `0xb350BedA0210fAe7A179809fB0aE0ECd565164b0` (paused)
+
+### Fork 2 (Executed Nov 2023)
+
+- **TODO**: Find addresses from ForkDAODeployer events
+- Run: `forge script script/FindForkAddresses.s.sol --fork-url $ETH_RPC_URL -vvv`
 
 ### Fork Infrastructure
+
 - **ForkDAODeployer**: `0xcD65e61f70e0b1Aa433ca1d9A6FC2332e9e73cE3`
 - **ForkEscrow**: `0x44d97D22B3d37d837cE4b22773aAd9d1566055D9`
 
